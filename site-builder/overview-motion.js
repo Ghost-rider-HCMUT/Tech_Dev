@@ -56,6 +56,7 @@
 
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isPlaying = !reducedMotion;
+    let isFit = false;
     let elapsed = 0;
     let lastTs = null;
     let rafId = null;
@@ -66,6 +67,7 @@
         <div class="mc-top">
           <span class="mc-title-text">Toàn cảnh luồng Laravel N-Layer: Provider nạp đồ, Client gửi Request, Container ghép DI</span>
           <div class="mc-top-actions">
+            <button type="button" class="mc-btn mc-fit-btn" id="mcFitBtn" aria-pressed="false">Toàn cảnh</button>
             <button type="button" class="mc-btn" id="mcReplayBtn" title="Phát lại từ đầu" aria-label="Phát lại từ đầu">Phát lại</button>
             <button type="button" class="mc-btn mc-btn-primary" id="mcPlayBtn">${isPlaying ? 'Tạm dừng' : 'Phát'}</button>
           </div>
@@ -273,7 +275,7 @@
           </svg>
         </div>
 
-        <div class="mc-swipe-hint">Vuốt ngang sơ đồ để xem toàn bộ luồng</div>
+        <div class="mc-swipe-hint">Tự cuộn theo cảnh · Vuốt ngang hoặc bấm Toàn cảnh</div>
 
         <div class="mc-bottom">
           <div class="mc-chapters" role="tablist" aria-label="Các cảnh mô phỏng">
@@ -298,6 +300,8 @@
     `;
 
     const card = host.querySelector('.mc-card');
+    const stageWrap = host.querySelector('.mc-stage-wrap');
+    const fitBtn = host.querySelector('#mcFitBtn');
     const playBtn = host.querySelector('#mcPlayBtn');
     const replayBtn = host.querySelector('#mcReplayBtn');
     const badgeEl = host.querySelector('#mcSceneBadge');
@@ -307,12 +311,40 @@
     const chapterBtns = Array.from(host.querySelectorAll('[data-mc-scene]'));
     const chapterFills = Array.from(host.querySelectorAll('[data-mc-fill]'));
 
+    const SCENE_PAN_RATIOS = [0.35, 0.04, 0.94, 0.44];
+
+    function panStageForScene(idx, instant) {
+      if (!stageWrap || isFit) return;
+      const maxScroll = stageWrap.scrollWidth - stageWrap.clientWidth;
+      if (maxScroll <= 12) return;
+      const ratio = SCENE_PAN_RATIOS[idx] ?? 0;
+      const target = Math.round(maxScroll * ratio);
+      if (typeof stageWrap.scrollTo === 'function') {
+        stageWrap.scrollTo({ left: target, behavior: instant || reducedMotion ? 'auto' : 'smooth' });
+      } else {
+        stageWrap.scrollLeft = target;
+      }
+    }
+
+    if (fitBtn) {
+      fitBtn.addEventListener('click', () => {
+        isFit = !isFit;
+        card.classList.toggle('is-fit', isFit);
+        fitBtn.setAttribute('aria-pressed', String(isFit));
+        fitBtn.textContent = isFit ? 'Phóng to' : 'Toàn cảnh';
+        if (!isFit) {
+          requestAnimationFrame(() => panStageForScene(Math.max(0, currentScene), true));
+        }
+      });
+    }
+
     function applyVisualState(ms) {
       const clamped = ((ms % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
       const idx = Math.min(SCENES.length - 1, Math.floor(clamped / SCENE_MS));
       const sceneProgress = (clamped - idx * SCENE_MS) / SCENE_MS;
 
       if (idx !== currentScene) {
+        const isFirst = currentScene === -1;
         currentScene = idx;
         const sc = SCENES[idx];
         card.setAttribute('data-scene', String(idx));
@@ -325,6 +357,7 @@
           b.classList.toggle('active', i === idx);
           b.setAttribute('aria-selected', String(i === idx));
         });
+        panStageForScene(idx, isFirst);
       }
 
       chapterFills.forEach((fill, i) => {

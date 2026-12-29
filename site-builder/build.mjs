@@ -720,6 +720,30 @@ function buildSidebarHtml(rootPrefix, activeId, book = 'laravel') {
   `;
 }
 
+function decorateMobileTables(html) {
+  return html.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
+    const theadMatch = tableHtml.match(/<thead\b[^>]*>([\s\S]*?)<\/thead>/i);
+    if (!theadMatch) return tableHtml;
+    const headers = [];
+    for (const m of theadMatch[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)) {
+      headers.push(stripTags(m[1]).replace(/\s+/g, ' ').trim());
+    }
+    if (!headers.length) return tableHtml;
+    return tableHtml.replace(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i, (tbodyFull, tbodyInner) => {
+      const labeledInner = tbodyInner.replace(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi, (trFull, trInner) => {
+        let colIdx = 0;
+        const labeledCells = trInner.replace(/<td(\b[^>]*)>/gi, (tdTag, attrs) => {
+          const label = headers[colIdx++] || '';
+          if (!label || /data-label=/i.test(attrs)) return tdTag;
+          return `<td${attrs} data-label="${escapeHtml(label)}">`;
+        });
+        return trFull.replace(trInner, labeledCells);
+      });
+      return tbodyFull.replace(tbodyInner, labeledInner);
+    });
+  });
+}
+
 function buildPageShell({
   title,
   description,
@@ -844,7 +868,7 @@ function buildPageShell({
     <main id="main-content" class="${mainClass}">
       <div class="${containerClass}">
         ${mobileTocHtml}
-        ${contentHtml}
+        ${decorateMobileTables(contentHtml)}
       </div>
     </main>
 

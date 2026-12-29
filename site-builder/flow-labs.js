@@ -546,6 +546,7 @@
     let scenarioIdx = 0;
     let stepIdx = 0;
     let isPlaying = true;
+    let isFit = false;
     let timer = null;
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) isPlaying = false;
@@ -632,13 +633,14 @@
         .join('');
 
       container.innerHTML = `
-        <div class="fl-card">
+        <div class="fl-card${isFit ? ' is-fit' : ''}">
           <div class="fl-header">
             <div>
               <h3 class="fl-title">${config.title}</h3>
               <p class="fl-sub">${config.subtitle}</p>
             </div>
             <div class="fl-controls">
+              <button type="button" class="fl-ctrl-btn fl-fit-btn" data-fl-fit aria-pressed="${isFit}">${isFit ? 'Phóng to' : 'Toàn cảnh'}</button>
               <button type="button" class="fl-ctrl-btn" data-fl-prev title="Bước trước" aria-label="Bước trước">←</button>
               <button type="button" class="fl-ctrl-btn primary" data-fl-play>${isPlaying ? 'Tạm dừng' : 'Chạy tự động'}</button>
               <button type="button" class="fl-ctrl-btn" data-fl-next title="Bước tiếp" aria-label="Bước tiếp">→</button>
@@ -668,7 +670,7 @@
               ${packetAnim}
             </svg>
           </div>
-          <div class="fl-swipe-hint">Vuốt ngang sơ đồ để xem toàn bộ luồng</div>
+          <div class="fl-swipe-hint">Tự cuộn theo bước · Vuốt ngang hoặc bấm Toàn cảnh</div>
 
           <div class="fl-footer">
             <div class="fl-step-info">
@@ -684,10 +686,30 @@
         </div>
       `;
 
-      // Restore horizontal scroll position on mobile so stage never snaps back
+      // Auto-pan to center active step on mobile screens (zero clipped right nodes)
       const newStage = container.querySelector('.fl-stage');
-      if (newStage && savedScrollLeft > 0) {
-        newStage.scrollLeft = savedScrollLeft;
+      if (newStage) {
+        if (!isFit && newStage.scrollWidth > newStage.clientWidth + 12) {
+          const focusCenterX = ((fromNode.x + toNode.x) / 2 / 900) * newStage.scrollWidth;
+          const maxScroll = newStage.scrollWidth - newStage.clientWidth;
+          const targetLeft = Math.max(0, Math.min(maxScroll, Math.round(focusCenterX - newStage.clientWidth / 2)));
+          newStage.scrollLeft = savedScrollLeft;
+          if (typeof newStage.scrollTo === 'function' && !reducedMotion) {
+            requestAnimationFrame(() => newStage.scrollTo({ left: targetLeft, behavior: 'smooth' }));
+          } else {
+            newStage.scrollLeft = targetLeft;
+          }
+        } else if (savedScrollLeft > 0) {
+          newStage.scrollLeft = savedScrollLeft;
+        }
+      }
+
+      const fitBtn = container.querySelector('[data-fl-fit]');
+      if (fitBtn) {
+        fitBtn.addEventListener('click', () => {
+          isFit = !isFit;
+          render();
+        });
       }
 
       container.querySelectorAll('[data-fl-scenario]').forEach((btn) => {
