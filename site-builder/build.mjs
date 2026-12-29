@@ -1334,6 +1334,7 @@ function build() {
         <a class="inline-nav-link" href="#cai-dat-laravel">Yêu cầu &amp; Cài đặt</a>
         <a class="inline-nav-link" href="#terminal-co-ban">Lệnh Terminal</a>
         <a class="inline-nav-link" href="#bon-tang-n-layer">4 tầng N-Layer</a>
+        <a class="inline-nav-link" href="#an-toan-thong-tin">An toàn thông tin</a>
         <a class="inline-nav-link" href="#lo-trinh-8-bai">Lộ trình 8 bài</a>
       </div>
     </header>
@@ -1780,8 +1781,71 @@ php artisan serve</code></pre>
       </ol>
     </section>
 
+    <section class="security-overview-section" id="an-toan-thong-tin" aria-label="An toàn thông tin và phòng thủ OWASP trong Laravel">
+      <div class="part-header">
+        <h2>7. An toàn thông tin (OWASP): Các kiểu tấn công hay gặp và cách Laravel phòng thủ</h2>
+        <p class="part-desc">Khi Vibe-Code với AI, tính năng chạy được mới chỉ là một nửa công việc; nửa quan trọng hơn là <strong>không để lộ dữ liệu hay bị chiếm quyền</strong>. Dưới đây là 8 nhóm lỗ hổng an toàn thông tin phổ biến nhất và đúng cơ chế Laravel sinh ra để chặn đứng từng loại.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="md-table compare-table security-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">Nguy cơ (OWASP)</th>
+              <th style="width:36%;">Thiết kế lỏ dễ bị hack</th>
+              <th style="width:44%;">Cách Laravel phòng thủ chuẩn doanh nghiệp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SQL Injection</strong></td>
+              <td>Nối chuỗi biến người dùng thẳng vào <code>DB::raw()</code> hoặc SQL thuần khiến kẻ tấn công đăng nhập không cần mật khẩu hoặc xóa bảng.</td>
+              <td>Dùng <strong>Eloquent ORM</strong> / Query Builder (tự dùng PDO Prepared Statements). Nếu buộc viết SQL thô, luôn truyền mảng tham số <code>whereRaw('price &gt; ?', [$min])</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>IDOR (Xem/sửa trộm dữ liệu)</strong></td>
+              <td>Chỉ kiểm tra đã đăng nhập (<code>auth:sanctum</code>) mà quên kiểm tra chủ sở hữu, để khách A đổi ID trên URL xem trộm đơn của khách B.</td>
+              <td>Bắt buộc tạo <strong>Policy</strong> (<code>Gate::authorize('view', $order)</code>) cho mọi route có tham số bản ghi, kết hợp dùng <strong>UUID/ULID</strong> thay vì ID tự tăng trên URL.</td>
+            </tr>
+            <tr>
+              <td><strong>Mass Assignment</strong></td>
+              <td>Lưu thẳng <code>Order::create($request-&gt;all())</code> hoặc để <code>$guarded = []</code>, để kẻ xấu tự gửi <code>"role": "admin"</code> hoặc <code>"status": "paid"</code>.</td>
+              <td>Khai báo danh sách trắng <code>$fillable</code> trên Model và chỉ nhận mảng sạch từ <strong>FormRequest</strong> (<code>$request-&gt;validated()</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>XSS và CSRF</strong></td>
+              <td>In dữ liệu người dùng bằng <code>{!! $bio !!}</code> làm chạy mã JavaScript đánh cắp phiên, hoặc tắt kiểm tra CSRF cho route dùng cookie.</td>
+              <td>Luôn dùng <code>{{ $bio }}</code> (tự escape HTML chống XSS), giữ nguyên <code>@csrf</code> và cookie cờ <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Brute-Force và Mật khẩu</strong></td>
+              <td>Lưu mật khẩu dạng thô hoặc <code>md5()</code>, không giới hạn số lần nhập sai ở API đăng nhập/OTP, cấp token vĩnh viễn không hết hạn.</td>
+              <td>Băm mật khẩu bằng <code>Hash::make()</code> (Bcrypt/Argon2id), gắn <code>throttle:5,1</code> cho login/OTP và đặt thời hạn hết hiệu lực (<code>expiration</code>) cho Sanctum Token.</td>
+            </tr>
+            <tr>
+              <td><strong>Upload file mã độc (RCE)</strong></td>
+              <td>Lưu file khách tải lên thẳng vào thư mục <code>public/</code> giữ nguyên tên gốc khiến hacker tải lên <code>shell.php</code> rồi chạy thẳng trên server.</td>
+              <td>Kiểm tra chặt <code>mimes</code> + <code>max</code> trong FormRequest, lưu vào <strong>private disk</strong> (<code>Storage::disk('local')</code> / S3) bằng tên hash ngẫu nhiên và kiểm Policy trước khi tải về.</td>
+            </tr>
+            <tr>
+              <td><strong>Giả mạo Webhook thanh toán</strong></td>
+              <td>Mở API nhận callback từ VNPay/Stripe mà tin luôn JSON gửi lên, để người ngoài tự gọi Postman báo "đã thanh toán" lấy hàng 0 đồng.</td>
+              <td>Bắt buộc đối chiếu chữ ký mật mã HMAC bằng <code>hash_equals()</code> (chống timing attack), kiểm tra timestamp và khóa chống xử lý trùng (Idempotency).</td>
+            </tr>
+            <tr>
+              <td><strong>Rò rỉ bí mật, CORS và gói cũ</strong></td>
+              <td>Commit file <code>.env</code> lên Git, bật <code>APP_DEBUG=true</code> trên server, mở <code>CORS *</code> kèm credentials, ghi mật khẩu/CCCD vào log hoặc cài gói có CVE.</td>
+              <td>Đặt <code>APP_DEBUG=false</code>, chỉ gọi <code>env()</code> trong <code>config/</code>, mã hóa cột nhạy cảm bằng cast <code>encrypted</code>, khóa tên miền trong <code>config/cors.php</code> và chạy <code>composer audit</code> trước khi deploy.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="setup-notes">
+        <p><strong>Đào sâu thực hành:</strong> Xem chi tiết code mẫu bảo mật tại <a href="./lessons/bai-07-caching-logging-error-handling-security.html">Bài 7 (Vận hành và Bảo mật OWASP)</a> và rà soát từng tính năng AI sinh ra bằng <a href="./docs/checklist-soi-code-ai.html">Checklist Soi Code AI (Nhóm B: Bảo mật)</a>.</p>
+      </div>
+    </section>
+
     <section class="story-prologue" id="cau-chuyen-minishop" aria-label="Câu chuyện mở đầu dự án MiniShop">
-      <h2>7. Bắt đầu hành trình 8 bài học: 7 ngày Vibe-Code dự án MiniShop</h2>
+      <h2>8. Bắt đầu hành trình 8 bài học: 7 ngày Vibe-Code dự án MiniShop</h2>
       <div class="prologue-grid">
         <div class="prologue-narrative">
           <p>Đã có nền tảng cài đặt, lệnh Terminal và bản đồ móc nối ở trên, giờ bạn đã sẵn sàng đi sâu vào thực chiến. Hãy tưởng tượng bạn dùng AI dựng một backend đặt hàng tên là <strong>MiniShop</strong> (xem hàng, đặt đơn, thanh toán VNPay, gửi email xác nhận). Ngày đầu tiên API chạy vèo vèo trên máy trong 15 phút.</p>
@@ -1935,6 +1999,12 @@ php artisan serve</code></pre>
       category: 'Tổng quan Laravel',
       url: 'laravel.html#moc-noi-7-mat-xich',
       text: 'Luồng móc nối 7 bước POST /api/v1/orders từ routes/api.php qua Middleware, FormRequest, Thin Controller + Service Container, Policy, Action/Model đến OrderResource.',
+    },
+    {
+      title: 'An toàn thông tin (OWASP) và cách Laravel phòng thủ',
+      category: 'Tổng quan Laravel',
+      url: 'laravel.html#an-toan-thong-tin',
+      text: 'Phòng thủ an toàn thông tin trong Laravel: SQL Injection, IDOR Policy UUID, Mass Assignment fillable validated, XSS CSRF, Hash Bcrypt Argon2id, Rate Limit Brute-Force, Upload file private Storage, Webhook HMAC hash_equals, CORS, encrypted cast, PII log và composer audit.',
     }
   );
 

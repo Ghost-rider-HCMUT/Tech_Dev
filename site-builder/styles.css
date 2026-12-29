@@ -952,7 +952,8 @@ div[id] {
    Setup & Installation + Basic Terminal Commands Sections
    ========================================================================== */
 .setup-section,
-.terminal-section {
+.terminal-section,
+.security-overview-section {
   margin: 0 0 44px;
 }
 

@@ -56,27 +56,64 @@ Thay vì viết `try { ... } catch (\Exception $e) { return response()->json(...
 
 ---
 
-## 4. Luật Thép Bảo mật Doanh nghiệp (Security Checklist cho Vibe-Code)
+## 4. Bản đồ An toàn thông tin Chuẩn Doanh nghiệp (OWASP Top 10 trong Laravel)
 
-| Quy tắc Bảo mật | Lỗi AI hay mắc | Cách làm chuẩn Enterprise |
+Khi vibe code với AI, đừng bao giờ tin rằng "API chạy ra HTTP 200 là xong". Hãy ép AI tuân thủ đủ **10 lớp phòng thủ an toàn thông tin** dưới đây:
+
+| Nguy cơ An toàn thông tin | Kiểu thiết kế lỏ AI hay sinh ra | Cách làm chuẩn Enterprise trong Laravel |
 | :--- | :--- | :--- |
 | **1. `config()` vs `env()`** | Gọi `env('STRIPE_KEY')` thẳng trong Service/Controller | **Chỉ gọi `env()` trong `config/*.php`**. Mọi code khác gọi `config('services.stripe.key')`. *(Nếu không, khi chạy `php artisan config:cache` ở production, `env()` sẽ trả về `null`!)* |
-| **2. Chống SQL Injection** | Dùng `DB::raw("... WHERE name = '$input'")` | Dùng Eloquent / Query Builder hoặc truyền bindings `whereRaw('price > ?', [$min])`. |
-| **3. Chống Mass Assignment** | Mở `$guarded = []` hoặc dùng `$request->all()` | Khai báo `$fillable` tường minh + truyền `$request->validated()`. |
-| **4. Chống lộ Stack Trace** | Quên tắt debug khi lên server | Production **bắt buộc** `APP_DEBUG=false`, `APP_ENV=production`. |
-| **5. Rate Limiting & Auth** | API login / gửi OTP không có giới hạn tốc độ | Gắn `throttle:5,1` cho endpoint nhạy cảm (login, forgot-password, OTP) để chặn brute-force. |
-| **6. Bí mật & Git** | Commit nhầm `.env` hoặc hardcode API key | `.env` luôn nằm trong `.gitignore`; chỉ commit `.env.example` với giá trị rỗng. |
+| **2. Chống SQL Injection (A03)** | Nối chuỗi vào `DB::raw("... WHERE name = '$input'")` hoặc `orderByRaw($request->sort)` | Dùng Eloquent / Query Builder hoặc truyền tham số bindings `whereRaw('price > ?', [$min])`; với cột sắp xếp, luôn đối chiếu **allow-list** (`in_array($sort, ['created_at', 'total'])`). |
+| **3. Chống IDOR / Broken Access Control (A01)** | Chỉ gắn `auth:sanctum` mà quên kiểm tra chủ sở hữu bản ghi `{order}` | Mọi route có tham số bản ghi phải gọi **Policy** (`Gate::authorize('view', $order)`), ưu tiên dùng **UUID/ULID** thay vì ID số tự tăng (`1, 2, 3`) trên URL công khai. |
+| **4. Chống Mass Assignment** | Mở `$guarded = []` hoặc truyền thẳng `$request->all()` vào `create()`/`update()` | Khai báo `$fillable` tường minh trên Model + chỉ dùng `$request->validated()` từ `FormRequest`. |
+| **5. Chống XSS & CSRF** | Dùng `{!! $comment !!}` hiển thị nội dung người dùng hoặc tắt CSRF cho web cookie | Dùng `{{ $comment }}` (tự escape HTML); giữ `@csrf` cho form web; bật cookie `HttpOnly`, `Secure`, `SameSite=Lax`. |
+| **6. Xác thực, Hashing & Rate Limiting (A07)** | Lưu mật khẩu bằng `md5()`/`sha1()`, API login/OTP không giới hạn số lần gọi, token không hết hạn | Băm mật khẩu bằng `Hash::make()` (Bcrypt/Argon2id), gắn `throttle:5,1` theo IP + email cho login/OTP/reset-password, và đặt `expiration` cho Sanctum Token. |
+| **7. Upload file an toàn (Chống RCE & Path Traversal)** | Lưu file vào `public/uploads/` theo tên gốc người dùng gửi lên | Validate chặt `mimes:jpg,png,pdf|max:5120`, lưu vào **private disk** (`Storage::disk('local')` hoặc S3) bằng tên hash ngẫu nhiên, kiểm Policy trước khi `Storage::download()`. |
+| **8. Xác thực Webhook thanh toán (HMAC & Replay)** | Tin luôn JSON gửi tới `/api/webhooks/payment` mà không kiểm chữ ký | So sánh chữ ký mật mã bằng **`hash_equals()`** (chống timing attack), kiểm tra timestamp và kiểm tra **Idempotency** (đơn đã paid thì bỏ qua, không cộng trùng). |
+| **9. Mã hóa dữ liệu nhạy cảm, CORS & Headers (A02)** | Bật `APP_DEBUG=true`, mở `CORS ['*']` kèm credentials, lưu khóa bí mật dạng text thường trong DB, ghi log mật khẩu/CCCD | Đặt `APP_DEBUG=false`; khóa tên miền cụ thể trong `config/cors.php`; mã hóa cột cực nhạy cảm bằng cast **`'encrypted'`** (AES-256); cấm tuyệt đối log mật khẩu/token/PII; gắn Security Headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, HSTS). |
+| **10. Kiểm tra chuỗi cung ứng (`composer audit`)** | Cài gói thư viện cũ có lỗ hổng CVE hoặc commit nhầm `.env` lên Git | `.env` luôn nằm trong `.gitignore`; chạy định kỳ **`composer audit`** (và `npm audit`) trong CI/CD để phát hiện ngay gói chứa lỗ hổng bảo mật đã công bố. |
+
+### 4.1. Code mẫu 3 chốt bảo mật thực chiến hay bị quên nhất
+
+```php
+// 1. Upload file an toàn: lưu vào Private Disk bằng tên hash ngẫu nhiên (KHÔNG lưu thẳng public/)
+$path = $request->file('invoice')->store('private/invoices', 'local');
+
+// Chỉ trả file sau khi Policy xác nhận đúng chủ đơn
+public function downloadInvoice(Order $order): StreamedResponse
+{
+    Gate::authorize('view', $order);
+    return Storage::disk('local')->download($order->invoice_path);
+}
+
+// 2. Xác thực chữ ký Webhook thanh toán (chống giả mạo & chống timing attack)
+$expected = hash_hmac('sha256', $request->getContent(), config('services.payment.webhook_secret'));
+$actual   = (string) $request->header('X-Webhook-Signature', '');
+abort_unless(hash_equals($expected, $actual), 401, 'Invalid webhook signature');
+
+// 3. Mã hóa cột cực nhạy cảm ngay trong Eloquent Model (AES-256-CBC dùng APP_KEY)
+protected function casts(): array
+{
+    return [
+        'bank_account_number' => 'encrypted',
+        'partner_api_secret'  => 'encrypted',
+    ];
+}
+```
 
 ---
 
 ## 5. Mẫu Prompt Vibe-Code chuẩn cho Bài 7
 
 ```text
-Thiết lập chuẩn vận hành & bảo mật cho API:
+Thiết lập chuẩn vận hành & an toàn thông tin (OWASP) cho API:
 - Tạo custom domain exception App\Exceptions\BusinessRuleException và render JSON chuẩn { error, message } trong bootstrap/app.php cho mọi route api/*.
-- Không dùng try/catch chung chung trong Controller.
+- Không dùng try/catch chung chung trong Controller; KHÔNG ghi log mật khẩu, token hay dữ liệu PII.
 - Toàn bộ khóa cấu hình bên thứ 3 khai báo trong config/services.php và đọc qua config(), CẤM gọi env() trong app/.
-- Gắn RateLimiter riêng ('auth-attempts': 5 lần/phút theo IP + email) cho POST /api/v1/login.
+- Gắn RateLimiter riêng ('auth-attempts': 5 lần/phút theo IP + email) cho POST /api/v1/login và đặt expiration cho Sanctum Token.
+- Với endpoint upload file: validate mimes + max size, lưu vào private disk (Storage::disk('local')) và kiểm tra Policy khi tải về.
+- Với endpoint Webhook thanh toán: xác thực chữ ký HMAC bằng hash_equals() và đảm bảo Idempotency.
+- Kiểm tra config/cors.php khóa đúng domain Frontend (cấm wildcard '*' kèm credentials) và chạy composer audit báo cáo nếu có CVE.
 ```
 
 ---
@@ -104,4 +141,5 @@ Copy **dòng thông báo lỗi chính + 10–15 dòng đầu của Stack Trace c
 - [ ] Hiểu mô hình Cache-Aside (`Cache::remember` + `Cache::forget` khi dữ liệu đổi).
 - [ ] Nắm cách gom Exception Rendering về `bootstrap/app.php` thay vì `try/catch` tràn lan.
 - [ ] Nắm vững luật bất di bất dịch: chỉ gọi `env()` trong `config/*.php`, còn lại dùng `config()`.
-- [ ] Biết đọc `storage/logs/laravel.log` và kiểm tra 6 điểm bảo mật OWASP cơ bản.
+- [ ] Biết đọc `storage/logs/laravel.log` có ngữ cảnh và cam kết không ghi mật khẩu/token/PII vào log.
+- [ ] Nắm trọn 10 điểm phòng thủ an toàn thông tin OWASP (SQLi, IDOR, Mass Assignment, XSS/CSRF, Hashing/Rate Limit, Upload Private Disk, Webhook `hash_equals()`, `encrypted` cast, CORS và `composer audit`).
