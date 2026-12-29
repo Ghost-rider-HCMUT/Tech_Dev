@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460" role="img" aria-label="Quy trình 5 bước Vibe-Code Laravel chuẩn doanh nghiệp với AGENTS.md và Feature Tests">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .title { font: 800 20px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .sub { font: 500 13px 'Inter', 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .box-t { font: 700 14px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .box-s { font: 500 11.5px 'JetBrains Mono', Consolas, monospace; fill: #cbd5e1; }
+      .chip { font: 800 10.5px 'Inter', 'Segoe UI', sans-serif; }
+    </style>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="460" rx="16" class="bg"/>
+  <rect x="16" y="16" width="1088" height="428" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="40" y="54" class="title">VÒNG LẶP VIBE-CODE DOANH NGHIỆP — CHỈ ĐẠO AI &amp; KIỂM CHỨNG TỰ ĐỘNG</text>
+  <text x="40" y="76" class="sub">Chuyển vai từ "chấp nhận code mù quáng" sang Tech Lead kiểm soát kiến trúc N-Layer bằng AGENTS.md + Reverse Trace + Feature Tests</text>
+
+  <!-- 5 Steps -->
+  <rect x="40" y="122" width="180" height="114" rx="12" fill="#4c0519" stroke="#fb7185" stroke-width="2"/>
+  <text x="130" y="148" text-anchor="middle" class="chip" fill="#fda4af">BƯỚC 1 · RULES</text>
+  <text x="130" y="174" text-anchor="middle" class="box-t">Nạp AGENTS.md</text>
+  <text x="130" y="198" text-anchor="middle" class="box-s">Khóa chuẩn 4 tầng</text>
+  <text x="130" y="216" text-anchor="middle" class="box-s">Laravel 11/12+</text>
+
+  <rect x="255" y="122" width="180" height="114" rx="12" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+  <text x="345" y="148" text-anchor="middle" class="chip" fill="#7dd3fc">BƯỚC 2 · PROMPT</text>
+  <text x="345" y="174" text-anchor="middle" class="box-t">Gọi đúng Từ khóa</text>
+  <text x="345" y="198" text-anchor="middle" class="box-s">FormRequest · Policy</text>
+  <text x="345" y="216" text-anchor="middle" class="box-s">Action · Resource</text>
+
+  <rect x="470" y="122" width="180" height="114" rx="12" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+  <text x="560" y="148" text-anchor="middle" class="chip" fill="#ddd6fe">BƯỚC 3 · TRACE</text>
+  <text x="560" y="174" text-anchor="middle" class="box-t">Reverse Tracing</text>
+  <text x="560" y="198" text-anchor="middle" class="box-s">Dò 2 phút xuyên từ</text>
+  <text x="560" y="216" text-anchor="middle" class="box-s">Route → DB → JSON</text>
+
+  <rect x="685" y="122" width="180" height="114" rx="12" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>
+  <text x="775" y="148" text-anchor="middle" class="chip" fill="#fde68a">BƯỚC 4 · TEST</text>
+  <text x="775" y="174" text-anchor="middle" class="box-t">Feature Tests</text>
+  <text x="775" y="198" text-anchor="middle" class="box-s">php artisan test</text>
+  <text x="775" y="216" text-anchor="middle" class="box-s">Happy + 401/403/422</text>
+
+  <rect x="900" y="122" width="180" height="114" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="2.2"/>
+  <text x="990" y="148" text-anchor="middle" class="chip" fill="#6ee7b7">BƯỚC 5 · SHIP ✓</text>
+  <text x="990" y="174" text-anchor="middle" class="box-t">Audit &amp; Commit</text>
+  <text x="990" y="198" text-anchor="middle" class="box-s">Check N+1 · $fillable</text>
+  <text x="990" y="216" text-anchor="middle" class="box-s">Clean Git Diff</text>
+
+  <!-- Forward Arrows -->
+  <line x1="220" y1="179" x2="251" y2="179" stroke="#fb7185" stroke-width="2.5" marker-end="url(#arrRose)"/>
+  <line x1="435" y1="179" x2="466" y2="179" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrCyan)"/>
+  <line x1="650" y1="179" x2="681" y2="179" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrAmber)"/>
+  <line x1="865" y1="179" x2="896" y2="179" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrEmerald)"/>
+
+  <!-- Feedback Loop when Test Fails -->
+  <path d="M 775 236 L 775 310 L 345 310 L 345 240" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrRose)"/>
+  <rect x="445" y="294" width="230" height="30" rx="15" fill="#2b0b14" stroke="#fb7185" stroke-width="1.4"/>
+  <text x="560" y="314" text-anchor="middle" class="chip" fill="#fda4af">Test đỏ / Sai tầng → Yêu cầu AI sửa lại</text>
+
+  <!-- Footer -->
+  <rect x="40" y="366" width="1040" height="58" rx="10" fill="#090d16" stroke="#334155" stroke-width="1.2"/>
+  <text x="60" y="400" class="box-s">🛠️ Bộ lệnh soi X-Quang: php artisan route:list --path=api  |  php artisan model:show Order  |  php artisan test</text>
+</svg>

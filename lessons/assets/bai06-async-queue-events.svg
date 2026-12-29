@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-label="Sơ đồ luồng bất đồng bộ Events, Queue Broker Redis và Queue Workers trong Laravel">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .title { font: 800 20px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .sub { font: 500 13px 'Inter', 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .box-t { font: 700 14px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .box-s { font: 500 11.5px 'JetBrains Mono', Consolas, monospace; fill: #cbd5e1; }
+      .chip { font: 800 10.5px 'Inter', 'Segoe UI', sans-serif; }
+    </style>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="480" rx="16" class="bg"/>
+  <rect x="16" y="16" width="1088" height="448" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="40" y="54" class="title">LUỒNG BẤT ĐỒNG BỘ (ASYNC FLOW) — EVENTS, REDIS QUEUE &amp; WORKERS</text>
+  <text x="40" y="76" class="sub">Tách tác vụ nặng khỏi HTTP Request (phản hồi &lt;100ms) · Luôn dùng afterCommit() + Retry Backoff + Idempotency</text>
+
+  <!-- Sync Path Box -->
+  <rect x="40" y="110" width="230" height="106" rx="12" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+  <text x="155" y="136" text-anchor="middle" class="chip" fill="#7dd3fc">SYNC HTTP (&lt; 100ms)</text>
+  <text x="155" y="162" text-anchor="middle" class="box-t">CreateOrderAction</text>
+  <text x="155" y="184" text-anchor="middle" class="box-s">DB::transaction() COMMIT</text>
+  <text x="155" y="202" text-anchor="middle" class="box-s" fill="#34d399">→ Trả HTTP 201 ngay!</text>
+
+  <!-- Event Dispatch -->
+  <rect x="315" y="110" width="215" height="106" rx="12" fill="#4c0519" stroke="#fb7185" stroke-width="2"/>
+  <text x="422" y="136" text-anchor="middle" class="chip" fill="#fda4af">EVENT BUS (AFTER COMMIT)</text>
+  <text x="422" y="162" text-anchor="middle" class="box-t">OrderCreated Event</text>
+  <text x="422" y="184" text-anchor="middle" class="box-s">Payload: $order-&gt;id</text>
+  <text x="422" y="202" text-anchor="middle" class="box-s">ShouldQueueAfterCommit</text>
+
+  <!-- Redis Queue Broker -->
+  <rect x="575" y="110" width="200" height="106" rx="12" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>
+  <text x="675" y="136" text-anchor="middle" class="chip" fill="#fde68a">QUEUE BROKER</text>
+  <text x="675" y="162" text-anchor="middle" class="box-t">Redis / Database</text>
+  <text x="675" y="184" text-anchor="middle" class="box-s">queues: emails, default</text>
+  <text x="675" y="202" text-anchor="middle" class="box-s">Đẩy Job chỉ mất ~2ms</text>
+
+  <!-- Horizon / Workers -->
+  <rect x="820" y="102" width="258" height="238" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+  <text x="949" y="128" text-anchor="middle" class="chip" fill="#6ee7b7">ASYNC QUEUE WORKERS (HORIZON)</text>
+
+  <rect x="842" y="144" width="214" height="50" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
+  <text x="949" y="166" text-anchor="middle" class="box-t">📧 SendOrderEmailJob</text>
+  <text x="949" y="185" text-anchor="middle" class="box-s">SMTP / SES · 3 tries</text>
+
+  <rect x="842" y="206" width="214" height="50" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="949" y="228" text-anchor="middle" class="box-t">📦 SyncWarehouseJob</text>
+  <text x="949" y="247" text-anchor="middle" class="box-s">ERP Webhook · Idempotent</text>
+
+  <rect x="842" y="268" width="214" height="50" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="949" y="290" text-anchor="middle" class="box-t">⚠️ failed_jobs Table</text>
+  <text x="949" y="309" text-anchor="middle" class="box-s">php artisan queue:retry all</text>
+
+  <!-- Task Scheduler Box -->
+  <rect x="40" y="256" width="490" height="84" rx="12" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.8"/>
+  <text x="62" y="282" class="chip" fill="#ddd6fe">TASK SCHEDULER (routes/console.php)</text>
+  <text x="62" y="305" class="box-t">Schedule::command('orders:cancel-expired')-&gt;everyFiveMinutes()</text>
+  <text x="62" y="325" class="box-s">Luôn gắn -&gt;withoutOverlapping()-&gt;onOneServer() khi chạy nhiều máy chủ!</text>
+
+  <!-- Arrows -->
+  <line x1="270" y1="163" x2="311" y2="163" stroke="#fb7185" stroke-width="2.5" marker-end="url(#arrRose)"/>
+  <line x1="530" y1="163" x2="571" y2="163" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrAmber)"/>
+  <line x1="775" y1="163" x2="816" y2="163" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrEmerald)"/>
+  <path d="M 530 298 L 675 298 L 675 220" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrCyan)"/>
+
+  <!-- Footer -->
+  <rect x="40" y="376" width="1040" height="62" rx="10" fill="#090d16" stroke="#334155" stroke-width="1.2"/>
+  <text x="60" y="402" class="chip" fill="#fbbf24">⚡ QUY TẮC VÀNG:</text>
+  <text x="60" y="424" class="box-s">Không bao giờ gửi Mail, xuất PDF hay gọi API bên thứ 3 trực tiếp trong HTTP Controller → Luôn đẩy ra Queue bằng ShouldQueue!</text>
+</svg>

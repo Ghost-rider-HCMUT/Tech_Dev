@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-label="Sơ đồ 3 lớp Vận hành Doanh nghiệp: Cache, Exception Logging và Bảo mật OWASP">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .title { font: 800 20px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .sub { font: 500 13px 'Inter', 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .box-t { font: 700 14.5px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .box-s { font: 500 11.5px 'JetBrains Mono', Consolas, monospace; fill: #cbd5e1; }
+      .chip { font: 800 10.5px 'Inter', 'Segoe UI', sans-serif; }
+    </style>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="480" rx="16" class="bg"/>
+  <rect x="16" y="16" width="1088" height="448" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="40" y="54" class="title">VẬN HÀNH &amp; BẢO MẬT DOANH NGHIỆP — CACHE · OBSERVABILITY · SECURITY</text>
+  <text x="40" y="76" class="sub">3 trụ cột Cross-Cutting giúp hệ thống chịu tải cao, dễ truy vết lỗi và đạt chuẩn an toàn OWASP</text>
+
+  <!-- Pillar 1: Cache-Aside -->
+  <rect x="40" y="106" width="325" height="256" rx="12" fill="#0a192f" stroke="#38bdf8" stroke-width="2"/>
+  <text x="202" y="134" text-anchor="middle" class="chip" fill="#7dd3fc">TRỤ CỘT 1 · CACHE-ASIDE (REDIS)</text>
+
+  <rect x="64" y="152" width="277" height="54" rx="9" fill="#172554" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="202" y="175" text-anchor="middle" class="box-t">1. Cache::remember(key, TTL)</text>
+  <text x="202" y="195" text-anchor="middle" class="box-s">Hit → trả ngay 2ms | Miss → DB</text>
+
+  <rect x="64" y="232" width="277" height="54" rx="9" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+  <text x="202" y="255" text-anchor="middle" class="box-t">2. Invalidation khi Ghi DB</text>
+  <text x="202" y="275" text-anchor="middle" class="box-s">Cache::forget('catalog:active')</text>
+
+  <line x1="202" y1="206" x2="202" y2="228" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrCyan)"/>
+  <text x="202" y="330" text-anchor="middle" class="box-s" fill="#94a3b8">Không cache số dư / tồn kho thật!</text>
+
+  <!-- Pillar 2: Centralized Exceptions & Logs -->
+  <rect x="397" y="106" width="326" height="256" rx="12" fill="#1f1019" stroke="#fb7185" stroke-width="2"/>
+  <text x="560" y="134" text-anchor="middle" class="chip" fill="#fda4af">TRỤ CỘT 2 · EXCEPTION &amp; LOGGING</text>
+
+  <rect x="421" y="152" width="278" height="54" rx="9" fill="#4c0519" stroke="#fb7185" stroke-width="1.4"/>
+  <text x="560" y="175" text-anchor="middle" class="box-t">Domain Exception (409/422)</text>
+  <text x="560" y="195" text-anchor="middle" class="box-s">Render JSON tại bootstrap/app.php</text>
+
+  <rect x="421" y="232" width="278" height="54" rx="9" fill="#2b0b14" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="560" y="255" text-anchor="middle" class="box-t">Structured Log (Daily)</text>
+  <text x="560" y="275" text-anchor="middle" class="box-s">storage/logs/laravel.log (No PII)</text>
+
+  <line x1="560" y1="206" x2="560" y2="228" stroke="#fb7185" stroke-width="2.2" marker-end="url(#arrRose)"/>
+  <text x="560" y="330" text-anchor="middle" class="box-s" fill="#94a3b8">Prod bắt buộc APP_DEBUG=false</text>
+
+  <!-- Pillar 3: Security Defense -->
+  <rect x="755" y="106" width="325" height="256" rx="12" fill="#071a16" stroke="#34d399" stroke-width="2"/>
+  <text x="917" y="134" text-anchor="middle" class="chip" fill="#6ee7b7">TRỤ CỘT 3 · OWASP SECURITY</text>
+
+  <rect x="779" y="152" width="277" height="54" rx="9" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+  <text x="917" y="175" text-anchor="middle" class="box-t">config() — CẤM env() trong app/</text>
+  <text x="917" y="195" text-anchor="middle" class="box-s">An toàn tuyệt đối khi config:cache</text>
+
+  <rect x="779" y="232" width="277" height="54" rx="9" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+  <text x="917" y="255" text-anchor="middle" class="box-t">Bindings · $fillable · Throttle</text>
+  <text x="917" y="275" text-anchor="middle" class="box-s">Chống SQLi, Mass Assign, Brute-force</text>
+
+  <line x1="917" y1="206" x2="917" y2="228" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrEmerald)"/>
+  <text x="917" y="330" text-anchor="middle" class="box-s" fill="#94a3b8">Secrets chỉ nằm ở .env (gitignored)</text>
+
+  <!-- Bottom Cross-Link Bar -->
+  <rect x="40" y="384" width="1040" height="56" rx="10" fill="#090d16" stroke="#334155" stroke-width="1.2"/>
+  <text x="60" y="417" class="box-s">🔍 Debug siêu tốc: Mở storage/logs/laravel.log → Copy dòng lỗi + 10 dòng stack trace thuộc app/ → Dán cho AI sửa trúng 100%!</text>
+</svg>

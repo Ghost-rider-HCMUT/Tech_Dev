@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" role="img" aria-label="So sánh Fat Controller và Kiến trúc N-Layer 4 tầng chuẩn doanh nghiệp trong Laravel">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .title { font: 800 20px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .sub { font: 500 13px 'Inter', 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .box-t { font: 700 14px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .box-s { font: 500 11.5px 'JetBrains Mono', Consolas, monospace; fill: #cbd5e1; }
+      .chip { font: 800 10.5px 'Inter', 'Segoe UI', sans-serif; }
+    </style>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="520" rx="16" class="bg"/>
+  <rect x="16" y="16" width="1088" height="488" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="40" y="54" class="title">FAT CONTROLLER (ANTI-PATTERN) VS KIẾN TRÚC N-LAYER CHUẨN LARAVEL</text>
+  <text x="40" y="76" class="sub">Tách rõ 4 trách nhiệm giúp tái sử dụng Business Logic ở cả Web, API, Queue &amp; CLI — và giúp AI sửa code không gây bug dây chuyền</text>
+
+  <!-- Left Panel: Anti-Pattern -->
+  <rect x="40" y="102" width="320" height="378" rx="12" fill="#1c0d14" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="200" y="130" text-anchor="middle" class="chip" fill="#fda4af">❌ ANTI-PATTERN: FAT CONTROLLER</text>
+  <rect x="65" y="150" width="270" height="250" rx="10" fill="#2b0b14" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="200" y="178" text-anchor="middle" class="box-t">OrderController::store()</text>
+  <text x="200" y="202" text-anchor="middle" class="box-s" fill="#fda4af">(220+ dòng nhồi chung 1 chỗ)</text>
+  <text x="85" y="232" class="box-s">• $request-&gt;validate(...)</text>
+  <text x="85" y="254" class="box-s">• if ($user-&gt;role !== ...)</text>
+  <text x="85" y="276" class="box-s">• Product::find() + trừ kho</text>
+  <text x="85" y="298" class="box-s">• Tính thuế, mã giảm giá</text>
+  <text x="85" y="320" class="box-s">• Mail::to()-&gt;send() (Sync!)</text>
+  <text x="85" y="342" class="box-s">• return response()-&gt;json($order)</text>
+  <text x="200" y="382" text-anchor="middle" class="chip" fill="#fb7185">Khó test · Lộ cột nhạy cảm · Không tái sử dụng</text>
+  <text x="200" y="445" text-anchor="middle" class="box-s" fill="#fda4af">AI sửa 1 dòng → vỡ cả hệ thống!</text>
+
+  <!-- Right Panel: Clean Enterprise N-Layer -->
+  <rect x="392" y="102" width="688" height="378" rx="12" fill="#091322" stroke="#34d399" stroke-width="1.8"/>
+  <text x="736" y="130" text-anchor="middle" class="chip" fill="#6ee7b7">✅ ENTERPRISE N-LAYER ARCHITECTURE (4 TẦNG RÕ RÀNG)</text>
+
+  <!-- Layer 1 -->
+  <rect x="422" y="148" width="628" height="62" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="442" y="173" class="chip" fill="#7dd3fc">TẦNG 1 · ENTRY / GUARD</text>
+  <text x="442" y="196" class="box-t">Route → Middleware (Auth/Throttle) → StoreOrderRequest (Validate)</text>
+
+  <!-- Layer 2 -->
+  <rect x="422" y="232" width="628" height="62" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.8"/>
+  <text x="442" y="257" class="chip" fill="#ddd6fe">TẦNG 2 · PRESENTATION (&lt; 20 dòng)</text>
+  <text x="442" y="280" class="box-t">Thin OrderController → Policy::authorize() → OrderResource (JSON chuẩn)</text>
+
+  <!-- Layer 3 -->
+  <rect x="422" y="316" width="628" height="64" rx="10" fill="#4c0519" stroke="#fb7185" stroke-width="2"/>
+  <text x="442" y="341" class="chip" fill="#fda4af">TẦNG 3 · BUSINESS LOGIC (Không dính HTTP Request!)</text>
+  <text x="442" y="364" class="box-t">CreateOrderAction / OrderService (DB::transaction + Event::dispatch)</text>
+
+  <!-- Layer 4 -->
+  <rect x="422" y="402" width="628" height="60" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+  <text x="442" y="426" class="chip" fill="#6ee7b7">TẦNG 4 · DATA ACCESS</text>
+  <text x="442" y="448" class="box-t">Eloquent Models ($fillable, Casts, Scopes, with()) + Migrations</text>
+
+  <!-- Vertical Flow Arrows Down (Request) & Up (Return) -->
+  <line x1="650" y1="210" x2="650" y2="229" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+  <line x1="650" y1="294" x2="650" y2="313" stroke="#a78bfa" stroke-width="2.4" marker-end="url(#arrViolet)"/>
+  <line x1="650" y1="380" x2="650" y2="399" stroke="#fb7185" stroke-width="2.4" marker-end="url(#arrRose)"/>
+
+  <line x1="840" y1="402" x2="840" y2="383" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrEmerald)"/>
+  <line x1="840" y1="316" x2="840" y2="297" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrEmerald)"/>
+  <line x1="840" y1="232" x2="840" y2="213" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+</svg>

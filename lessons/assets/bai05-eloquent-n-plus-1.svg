@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-label="Sơ đồ so sánh lỗi N+1 Query với Eager Loading và DB Transaction ACID">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .title { font: 800 20px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .sub { font: 500 13px 'Inter', 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .box-t { font: 700 14px 'Inter', 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .box-s { font: 500 11.5px 'JetBrains Mono', Consolas, monospace; fill: #cbd5e1; }
+      .chip { font: 800 10.5px 'Inter', 'Segoe UI', sans-serif; }
+    </style>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="480" rx="16" class="bg"/>
+  <rect x="16" y="16" width="1088" height="448" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="40" y="54" class="title">TẦNG 4 (DATA ACCESS) — DIỆT LỖI N+1 QUERY &amp; BẢO VỆ ACID TRANSACTION</text>
+  <text x="40" y="76" class="sub">Luôn dùng Eager Loading (with) + Model::shouldBeStrict() + DB::transaction() kèm lockForUpdate() khi ghi nhiều bảng</text>
+
+  <!-- Top Band: N+1 Anti-pattern -->
+  <rect x="40" y="102" width="1040" height="122" rx="12" fill="#1c0d14" stroke="#fb7185" stroke-width="1.6"/>
+  <text x="62" y="128" class="chip" fill="#fda4af">❌ LAZY LOADING (LỖI N+1 — AI CỰC HAY VIẾT DÍNH!)</text>
+
+  <rect x="62" y="142" width="230" height="64" rx="10" fill="#2b0b14" stroke="#fb7185" stroke-width="1.4"/>
+  <text x="177" y="168" text-anchor="middle" class="box-t">Order::paginate(100)</text>
+  <text x="177" y="190" text-anchor="middle" class="box-s">1 Query lấy 100 đơn</text>
+
+  <rect x="415" y="142" width="265" height="64" rx="10" fill="#2b0b14" stroke="#fb7185" stroke-width="1.4"/>
+  <text x="547" y="168" text-anchor="middle" class="box-t">foreach → $order-&gt;user</text>
+  <text x="547" y="190" text-anchor="middle" class="box-s">+100 Queries rời rạc!</text>
+
+  <rect x="795" y="142" width="260" height="64" rx="10" fill="#4c0519" stroke="#fb7185" stroke-width="1.8"/>
+  <text x="925" y="168" text-anchor="middle" class="box-t" fill="#fda4af">TỔNG: 101 SQL QUERIES</text>
+  <text x="925" y="190" text-anchor="middle" class="box-s">DB quá tải · API chậm 850ms</text>
+
+  <line x1="292" y1="174" x2="411" y2="174" stroke="#fb7185" stroke-width="2.4" marker-end="url(#arrRose)"/>
+  <line x1="680" y1="174" x2="791" y2="174" stroke="#fb7185" stroke-width="2.4" marker-end="url(#arrRose)"/>
+
+  <!-- Bottom Band: Eager Loading + Transaction -->
+  <rect x="40" y="244" width="1040" height="128" rx="12" fill="#071a16" stroke="#34d399" stroke-width="1.8"/>
+  <text x="62" y="270" class="chip" fill="#6ee7b7">✅ EAGER LOADING (CHUẨN ENTERPRISE — CHỈ ĐÚNG 2 QUERIES)</text>
+
+  <rect x="62" y="286" width="275" height="68" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.6"/>
+  <text x="199" y="313" text-anchor="middle" class="box-t">Order::with('user:id,name')</text>
+  <text x="199" y="336" text-anchor="middle" class="box-s">SELECT * FROM orders LIMIT 100</text>
+
+  <rect x="425" y="286" width="305" height="68" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.6"/>
+  <text x="577" y="313" text-anchor="middle" class="box-t">Gom 1 câu SQL WHERE IN (...)</text>
+  <text x="577" y="336" text-anchor="middle" class="box-s">SELECT id,name FROM users WHERE id IN (..)</text>
+
+  <rect x="815" y="286" width="240" height="68" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="935" y="313" text-anchor="middle" class="box-t" fill="#7dd3fc">TỔNG: 2 SQL QUERIES</text>
+  <text x="935" y="336" text-anchor="middle" class="box-s">API siêu nhanh ~18ms ✓</text>
+
+  <line x1="337" y1="320" x2="421" y2="320" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrEmerald)"/>
+  <line x1="730" y1="320" x2="811" y2="320" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrCyan)"/>
+
+  <!-- Footer ACID Strip -->
+  <rect x="40" y="392" width="1040" height="54" rx="10" fill="#090d16" stroke="#334155" stroke-width="1.2"/>
+  <text x="60" y="424" class="box-s">🛡️ Bật Model::shouldBeStrict(!app()-&gt;isProduction()) trong AppServiceProvider::boot() để bắt sống 100% lỗi N+1 ngay lúc dev!</text>
+</svg>
